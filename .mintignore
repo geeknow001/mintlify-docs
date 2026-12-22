@@ -5,3 +5,7 @@
 # Draft content
 drafts/
 *.draft.mdx
+
+# 维护说明和本地预览缓存不参与文档构建。
+AGENTS.md
+.mintlify/**
