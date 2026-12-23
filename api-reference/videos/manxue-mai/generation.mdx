@@ -1,0 +1,213 @@
+---
+title: manxue MAI 视频生成
+sidebarTitle: 创建任务与公共参数
+description: 用同一个接口提交 MAI 2.6、2.5 和 2.0 任务，了解提示词、首尾帧和多素材参考的两种写法。
+api: "POST /v1/videos"
+---
+
+## 创建第一个任务
+
+将 `YOUR_API_KEY` 换成自己的密钥。以下请求使用 2.6 Flash 生成 4 秒的 720p 横屏视频。请选择一种语言执行一次，并保存返回的 `id`。
+
+<RequestExample>
+
+```bash cURL
+curl -sS -X POST https://magic666.top/v1/videos \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "manxue-2.6-mai-flash-720p",
+    "prompt": "一架白色纸飞机掠过海面，镜头贴近机翼跟拍，远处出现白色灯塔。",
+    "duration": 4,
+    "ratio": "16:9"
+  }'
+```
+
+```python Python
+import requests
+
+response = requests.post(
+    "https://magic666.top/v1/videos",
+    headers={"Authorization": "Bearer YOUR_API_KEY"},
+    json={
+        "model": "manxue-2.6-mai-flash-720p",
+        "prompt": "一架白色纸飞机掠过海面，镜头贴近机翼跟拍，远处出现白色灯塔。",
+        "duration": 4,
+        "ratio": "16:9",
+    },
+    timeout=120,
+)
+response.raise_for_status()
+print(response.json()["id"])
+```
+
+```javascript JavaScript
+const response = await fetch("https://magic666.top/v1/videos", {
+  method: "POST",
+  headers: {
+    Authorization: "Bearer YOUR_API_KEY",
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    model: "manxue-2.6-mai-flash-720p",
+    prompt: "一架白色纸飞机掠过海面，镜头贴近机翼跟拍，远处出现白色灯塔。",
+    duration: 4,
+    ratio: "16:9",
+  }),
+});
+if (!response.ok) throw new Error(await response.text());
+const task = await response.json();
+console.log(task.id);
+```
+
+</RequestExample>
+
+```http
+POST /v1/videos
+Authorization: Bearer YOUR_API_KEY
+Content-Type: application/json
+```
+
+最简文生视频请求只需 `model` 和 `prompt`。以下三页分别列出各版本的完整型号、时长、素材上限和示例。
+
+| 创建指南 | 适用场景 |
+| --- | --- |
+| [2.6 标准版与 Flash](./mai-2-6) | 多素材参考、编辑、自动匹配时长、续写 |
+| [2.5 标准版与 Flash](./mai-2-5) | 参考视频、标准版编辑与延长、480p 样片 |
+| [2.0 标准版、Fast 与 Mini](./mai-2-0) | 4–15 秒短片、首尾帧过渡、Mini 视频参考 |
+
+## 请求参数
+
+<ParamField body="model" type="string" required>
+从 [完整型号表](./overview) 复制带分辨率后缀的名称。比如 `manxue-2.6-mai-1080p` 输出 1080p。已选定型号时省略 `resolution` 和 `size`。
+</ParamField>
+
+<ParamField body="prompt" type="string">
+描述画面、动作和镜头。2.0 和 2.5 需要非空 `prompt` 或 `content` 中的非空文本。2.6 提供首帧时可省略文字。两种写法选择一种，避免重复提交提示词。
+</ParamField>
+
+<ParamField body="duration" type="integer" default="5">
+按整秒指定输出时长。2.0 支持 4–15 秒，其中 Mini 带参考视频时最短 5 秒。2.5 和 2.6 支持 4–30 秒。只有 2.6 带参考视频且未开启延长模式时才能传 `-1`。
+</ParamField>
+
+<ParamField body="ratio" type="string">
+可选 `16:9`、`9:16`、`1:1`、`4:3`、`3:4`、`21:9`。2.0 和 2.5 使用首帧或首尾帧时请明确传入。2.6 默认 `16:9`。不接受 `adaptive` 或 `auto`。
+</ParamField>
+
+<ParamField body="content" type="array<object>">
+把文字和素材放在同一个数组里。文字项使用 `type: "text"` 和 `text`，素材项使用 `type`、`role` 和对应的 URL 对象。写法见下方对照表。
+</ParamField>
+
+<ParamField body="omni_reference_task_type" type="string">
+适用于 2.5 标准版和 2.6 两款型号。常规参考可以省略，也可以传 `reference`。使用 `edit` 编辑或 `extend` 延长时至少提供一段参考视频。2.0 全系和 2.5 Flash 请省略整个字段。
+</ParamField>
+
+<ParamField body="generate_audio" type="boolean">
+2.0 和 2.5 可传 `true` 或 `false` 控制成片声音。参考音频用 `referenceAudios` 或 `reference_audio` 单独指定。
+</ParamField>
+
+## 素材写法
+
+素材使用无需登录即可下载的公网 HTTP(S) 直链。请先上传本地文件，确保链接在排队和生成期间有效。替换示例中的 `example.com` 地址后再提交。创建请求只接受 JSON，不能直接上传文件或传入 Base64、`asset://` 地址。
+
+| 用途 | 顶层字段 | `content[].type` | `content[].role` |
+| --- | --- | --- | --- |
+| 首帧 | `first_frame`，字符串 | `image_url` | `first_frame` |
+| 尾帧 | `last_frame`，字符串 | `image_url` | `last_frame` |
+| 参考图片 | `referenceImages`，字符串数组 | `image_url` | `reference_image` |
+| 参考视频 | `referenceVideos`，字符串数组 | `video_url` | `reference_video` |
+| 参考音频 | `referenceAudios`，字符串数组 | `audio_url` | `reference_audio` |
+
+以下两份 JSON 表达同一个请求。选择一种写法即可，同时提交会重复计入素材数量。
+
+<CodeGroup>
+
+```json 顶层字段
+{
+  "model": "manxue-2.5-mai-720p",
+  "prompt": "保持@图1中纸飞机的折痕，按照@视频1的轨迹飞行，转弯时配合@音频1的重拍。",
+  "referenceImages": ["https://example.com/plane.jpg"],
+  "referenceVideos": ["https://example.com/flight.mp4"],
+  "referenceAudios": ["https://example.com/music.mp3"],
+  "duration": 6,
+  "ratio": "16:9"
+}
+```
+
+```json content 数组
+{
+  "model": "manxue-2.5-mai-720p",
+  "content": [
+    {"type": "text", "text": "保持@图1中纸飞机的折痕，按照@视频1的轨迹飞行，转弯时配合@音频1的重拍。"},
+    {"type": "image_url", "role": "reference_image", "image_url": {"url": "https://example.com/plane.jpg"}},
+    {"type": "video_url", "role": "reference_video", "video_url": {"url": "https://example.com/flight.mp4"}},
+    {"type": "audio_url", "role": "reference_audio", "audio_url": {"url": "https://example.com/music.mp3"}}
+  ],
+  "duration": 6,
+  "ratio": "16:9"
+}
+```
+
+</CodeGroup>
+
+<Note>
+首帧和尾帧各限一张。只传首帧可以生成视频，只传尾帧会报错。所有版本都不能将首尾帧和参考图片放在同一请求中。2.6 还禁止首尾帧与参考视频或参考音频混用。
+</Note>
+
+## 顶层素材参数
+
+<ParamField body="first_frame" type="string">
+首帧图片 URL，限一张。请按型号填写固定画幅。
+</ParamField>
+
+<ParamField body="last_frame" type="string">
+尾帧图片 URL，限一张。必须搭配 `first_frame`。
+</ParamField>
+
+<ParamField body="referenceImages" type="array<string>">
+参考图片 URL 数组。按型号选择数量。
+</ParamField>
+
+<ParamField body="referenceVideos" type="array<string>">
+参考视频 URL 数组。编辑或延长时至少传一段视频。
+</ParamField>
+
+<ParamField body="referenceAudios" type="array<string>">
+参考音频 URL 数组。与输出音频开关分开设置。
+</ParamField>
+
+## 兼容已有请求
+
+- `seconds` 可替代 `duration`，`aspect_ratio` 可替代 `ratio`。同时传入时对应值必须一致。
+- 已有客户端使用 `reference_images`、`reference_videos`、`reference_audios` 时可以保留。请勿在同一请求中再次提交对应的驼峰字段。
+- 有权限使用不带分辨率后缀的 2.0 或 2.5 旧型号时，可用 `resolution` 选择该型号支持的档位，普通任务默认 `720p`。新接入请使用完整型号。
+
+## 创建响应
+
+<ResponseExample>
+
+```json 已受理
+{
+  "id": "task_mai_001",
+  "task_id": "task_mai_001",
+  "object": "video",
+  "model": "manxue-2.6-mai-flash-720p",
+  "status": "queued",
+  "progress": 0
+}
+```
+
+</ResponseExample>
+
+`id` 和 `task_id` 指向同一个任务。收到 `queued` 或 `in_progress` 后，使用原 ID [查询状态和下载成片](./query)。已有任务 ID 时不要重复创建。
+
+## 提交失败时怎么处理
+
+| 现象 | 处理方式 |
+| --- | --- |
+| 型号不可用或分辨率错误 | 检查完整模型名及 API Key 的模型权限。4K 的后缀为小写 `-4k` |
+| 时长或画幅报错 | 检查整数秒数、Mini 视频参考的下限和首帧模式的 `ratio` |
+| 素材报错 | 检查 URL 是否能直接下载、角色是否匹配，以及有无重复提交 |
+| `401` / `403` | 核对 API Key 和模型访问权限 |
+| `429` | 降低并发并延长请求间隔 |
+| 网络超时 | 先检查任务记录。若任务已受理，使用原 ID 继续查询 |
