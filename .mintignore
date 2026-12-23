@@ -9,3 +9,6 @@ drafts/
 # 维护说明和本地预览缓存不参与文档构建。
 AGENTS.md
 .mintlify/**
+
+# 暂时隐藏 manxue MAI。保留源文件，恢复时一并启用导航与公共页面入口。
+api-reference/videos/manxue-mai/**

@@ -1,23 +1,23 @@
 ---
 title: manxue 任务查询与下载
-description: 区分 AC / TT / 21 / MAI 的公共查询路径与 AP 专用查询路径。
+description: 区分 AC / TT / 21 的公共查询路径与 AP 专用查询路径。
 ---
 
 # 任务查询与下载
 
-各组均为异步任务。创建成功后保存任务标识，再按创建时的分组选择查询路径。使用 MAI 的开发者可直接查看 [MAI 任务查询与下载](/api-reference/videos/manxue-mai/query)，包括成功、失败响应和 Python 轮询示例。
+各组均为异步任务。创建成功后保存任务标识，再按创建时的分组选择查询路径。
 
 ## 路径对照
 
-| 操作 | AC / TT / 21 / MAI | AP |
+| 操作 | AC / TT / 21 | AP |
 | --- | --- | --- |
 | 创建 | `POST /v1/videos` | `POST /v1/video/generations` |
 | 查询 | `GET /v1/videos/{task_id}` | `GET /v1/video/generations/{task_no}` |
-| 结果下载 | MAI 优先使用 `video_url`。这四组都可在直链下载失败时尝试 `GET /v1/videos/{task_id}/content` | 使用返回 URL，不使用公共 `/content` 路径 |
+| 结果下载 | 优先使用返回的视频 URL，可在直链下载失败时尝试 `GET /v1/videos/{task_id}/content` | 使用返回 URL，不使用公共 `/content` 路径 |
 
 ## 读取任务标识
 
-MAI 的 `id` 与 `task_id` 指向同一任务。AC、TT、21 按 `id` → `task_id` → `output.task_id` 的顺序读取任务标识。
+AC、TT、21 按 `id` → `task_id` → `output.task_id` 的顺序读取任务标识。
 
 ```json
 {
@@ -40,7 +40,7 @@ AP 按 `task_no` → 上述公共任务标识 → `data.task_no` → `data.task_
 ## 查询示例
 
 <CodeGroup>
-```bash AC / TT / 21 / MAI
+```bash AC / TT / 21
 curl https://magic666.top/v1/videos/task_example \
   -H "Authorization: Bearer YOUR_API_KEY"
 ```
@@ -55,9 +55,7 @@ AP 的任务号作为路径片段使用时需要 URL 编码，保留服务端返
 
 ## 状态处理
 
-MAI 直接读取顶层 `status`。`queued` 和 `in_progress` 表示仍需查询，`completed` 时读取 `video_url`，`failed` 时读取 `error.message`。查询时携带创建任务时的密钥，下载公网直链时不携带密钥。
-
-其他组的兼容字段包括顶层 `status`、`Status`、`original_status`、`originalStatus`，以及 `output.task_status`、`output.status`、`task.status`、`data.status`。常见状态如下。
+插件兼容的状态字段包括顶层 `status`、`Status`、`original_status`、`originalStatus`，以及 `output.task_status`、`output.status`、`task.status`、`data.status`。常见状态如下。
 
 | 类别 | 常见返回值 |
 | --- | --- |
@@ -79,7 +77,7 @@ HTTP 成功只表示查询完成，应继续读取任务状态。失败时读取
 }
 ```
 
-AC、TT、21、MAI 的任务完成后，如直链下载失败，可尝试带鉴权的公共下载接口。
+AC、TT、21 的任务完成后，如直链下载失败，可尝试带鉴权的公共下载接口。
 
 ```bash
 curl -L https://magic666.top/v1/videos/task_example/content \

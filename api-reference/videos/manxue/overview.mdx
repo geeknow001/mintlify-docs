@@ -1,11 +1,11 @@
 ---
 title: manxue 系列概览
-description: 按 AC、TT、21、AP、MAI 五组整理 manxue 视频请求格式与媒体参数。
+description: 按 AC、TT、21、AP 四组整理 manxue 视频请求格式与媒体参数。
 ---
 
 # manxue 系列
 
-manxue 视频模型分为 **AC、TT、21、AP、MAI** 五组。使用 [MAI 系列](/api-reference/videos/manxue-mai/overview) 时，根据 2.6、2.5 或 2.0 的版本和分辨率选择完整型号。
+manxue 视频模型分为 **AC、TT、21、AP** 四组。请按完整型号选择对应的请求格式。
 
 创建请求使用 JSON。各组的素材字段、时长范围及首尾帧写法有差异，请以对应型号的创建页为准。
 
@@ -25,23 +25,7 @@ manxue 视频模型分为 **AC、TT、21、AP、MAI** 五组。使用 [MAI 系�
 | 输出音频开关 | 插件不提交 | `generate_audio`，布尔值 | 插件固定提交 `generate_audio: true` | 插件不提交 |
 | 其他字段 | — | — | 可选 `elements` 主体素材 | 插件固定提交 `count: 1` |
 
-### MAI 请求格式
-
-| 项目 | [MAI](/api-reference/videos/manxue-mai/overview) |
-| --- | --- |
-| 创建任务 | `POST /v1/videos` |
-| 提示词 | `prompt` 或 `content` 中的文本 |
-| 时长 | `duration` 整数，默认 5 秒。仅 2.6 带参考视频且未延长时可传 `-1` |
-| 画幅比例 | `ratio`，六种固定比例 |
-| 清晰度 | 由 `model` 后缀指定，按型号选择 |
-| 参考图片 | `referenceImages: string[]` |
-| 参考视频 | `referenceVideos: string[]` |
-| 参考音频 | `referenceAudios: string[]` |
-| 首帧 / 首尾帧 | `first_frame` / `last_frame`，或 `content` 的角色标记 |
-| 输出音频开关 | 2.0、2.5 可传 `generate_audio` |
-| 查询任务 | [`GET /v1/videos/{task_id}`](/api-reference/videos/manxue-mai/query) |
-
-表中顶层参考数组的元素是 URL 字符串。MAI 还支持 [`content[]` 对象数组](/api-reference/videos/manxue-mai/generation)，使用 `role` 区分首帧、尾帧和参考素材。每份素材只提交一次。
+以上四组的顶层素材数组使用字符串元素。`generate_audio` 控制输出声音，参考音频通过对应的音频数组传入。
 
 ## 分组文档
 
@@ -58,22 +42,19 @@ manxue 视频模型分为 **AC、TT、21、AP、MAI** 五组。使用 [MAI 系�
   <Card title="manxue AP" icon="sparkles" href="/api-reference/videos/manxue-ap/generation">
     使用 reference_* 素材数组、独立首尾帧和专用任务接口。
   </Card>
-  <Card title="manxue MAI" icon="sparkles" href="/api-reference/videos/manxue-mai/overview">
-    比较 2.6、2.5、2.0 的 19 个型号，查看首尾帧、多素材参考、编辑和续写示例。
-  </Card>
 </CardGroup>
 
 ## 公共约定
 
 - 请求域名使用 `https://magic666.top`，请求头包含 `Authorization: Bearer YOUR_API_KEY` 与 `Content-Type: application/json`。
-- `model` 使用账号可用的完整名称。MAI 既可传 `prompt`，也可将文本写在 `content` 中。
+- `model` 使用账号可用的完整名称，`prompt` 填写非空提示词。
 - 文生视频省略媒体字段；参考生视频只填写实际使用的素材数组，空数组可以省略。
 - 通用接入优先使用公网 HTTP(S) 素材直链。文件路径需要先上传，不能直接写入 API 请求。
-- AC、TT、21 的首尾帧按顺序放入图片数组。AP 和 MAI 可使用专用首尾帧字段，组合要求见各组文档。
+- AC、TT、21 的首尾帧按顺序放入图片数组。AP 使用专用首尾帧字段，组合要求见各组文档。
 - 型号的时长校正、素材上传和别名转换属于插件行为；直接调用 API 时应自行按文档构造请求。
 
 ## 阅读顺序
 
 1. [图片、视频与音频传参对照](./media-inputs)
-2. 按模型名选择上方 AC、TT、21、AP 或 MAI 请求文档
+2. 按模型名选择上方 AC、TT、21 或 AP 请求文档
 3. [任务查询与结果下载](./query)
