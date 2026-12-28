@@ -12,3 +12,8 @@ AGENTS.md
 
 # 暂时隐藏 manxue MAI。保留源文件，恢复时一并启用导航与公共页面入口。
 api-reference/videos/manxue-mai/**
+
+# 保留已下架的文档源文件，不纳入站点。
+api-reference/videos/aigc/**
+api-reference/videos/sora/**
+api-reference/videos/veo/**
